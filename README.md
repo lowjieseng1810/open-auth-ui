@@ -4,11 +4,15 @@ Reusable **frontend** login and register screens extracted from Malaysia Linguis
 
 This repository does **not** provide secure authentication by itself. Backend authentication, password hashing, session management, OAuth, CSRF protection, rate limiting, email verification, and production security belong to the integrating application.
 
-**Live Demo:** https://lowjieseng1810.github.io/open-auth-ui/
+## Live Demo
+
+https://lowjieseng1810.github.io/open-auth-ui/
 
 ## Screenshots
 
-Add screenshots under `docs/screenshots/` when available.
+![Login](./login.png)
+
+![Register](./register.png)
 
 ## Overview
 
