@@ -4,6 +4,12 @@ Reusable **frontend** login and register screens extracted from Malaysia Linguis
 
 This repository does **not** provide secure authentication by itself. Backend authentication, password hashing, session management, OAuth, CSRF protection, rate limiting, email verification, and production security belong to the integrating application.
 
+**Live Demo:** https://lowjieseng1810.github.io/open-auth-ui/
+
+## Screenshots
+
+Add screenshots under `docs/screenshots/` when available.
+
 ## Overview
 
 Drop the screens into a host app and implement an `AuthAdapter` that calls your API.
@@ -36,7 +42,11 @@ npm install
 npm run dev
 ```
 
-Demo notes: `fail@example.com` forces a login error; `taken@example.com` forces a register error. Passwords must be 8+ characters.
+Demo notes (**DEMO ONLY**):
+
+- Success: `demo` / `demopass123`
+- Login failure: `fail@example.com` with any 8+ character password
+- Register conflict: `taken@example.com`
 
 ## Integration
 
@@ -59,8 +69,8 @@ Labels are associated with inputs. Show-password controls use `aria-label`. Subm
 ## Security considerations
 
 - This is a UI kit, not an auth server.
-- The demo adapter only delays and returns fake errors.
-- CSRF, hashing, sessions, OAuth, and rate limits must be implemented by you.
+- The demo adapter accepts `demo` / `demopass123` in the browser only. It stores a session flag in `sessionStorage`, never a password.
+- CSRF, hashing, real sessions, OAuth, and rate limits must be implemented by you.
 
 ## Project structure
 

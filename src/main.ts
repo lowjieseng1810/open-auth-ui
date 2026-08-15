@@ -1,10 +1,29 @@
 import "./styles/shell.css";
 import "./styles/login.css";
 import "./styles/register.css";
-import { createDemoAdapter, validateLogin, validateRegister } from "./lib/auth";
+import {
+  clearDemoSession,
+  createDemoAdapter,
+  DEMO_PASSWORD,
+  DEMO_USER,
+  readDemoSession,
+  validateLogin,
+  validateRegister,
+} from "./lib/auth";
 
 const adapter = createDemoAdapter();
 const root = document.getElementById("app")!;
+
+function route(): "register" | "forgot" | "login" {
+  const hash = window.location.hash;
+  if (hash.includes("register")) {
+    return "register";
+  }
+  if (hash.includes("forgot")) {
+    return "forgot";
+  }
+  return "login";
+}
 
 function googleIcon(): string {
   return `<span class="google-login-icon-wrap" aria-hidden="true">
@@ -18,32 +37,62 @@ function googleIcon(): string {
 }
 
 function render(): void {
-  const register = window.location.hash.includes("register");
-  root.innerHTML = register ? registerMarkup() : loginMarkup();
-  bind(register);
+  const session = readDemoSession();
+  if (session) {
+    root.innerHTML = successMarkup(session.user, !!session.registered);
+    document.getElementById("sign-out")?.addEventListener("click", () => {
+      clearDemoSession();
+      window.location.hash = "#/login";
+      render();
+    });
+    return;
+  }
+  const page = route();
+  if (page === "register") {
+    root.innerHTML = registerMarkup();
+    bindRegister();
+    return;
+  }
+  root.innerHTML = loginMarkup(page === "forgot");
+  bindLogin();
 }
 
-function loginMarkup(): string {
+function successMarkup(user: string, registered: boolean): string {
+  return `
+    <div class="login-page">
+      <div class="login-panel auth-success-panel">
+        <span class="login-brand">DEMO ONLY</span>
+        <h2>${registered ? "Account created" : "Signed in"}</h2>
+        <p class="auth-note">Frontend demo session for <strong>${escapeHtml(user)}</strong>. Nothing was sent to a server. No password was stored.</p>
+        <div class="alert alert-success" role="status">Demo success. Connect an AuthAdapter to use a real backend.</div>
+        <button type="button" class="btn btn-login" id="sign-out">Back to login</button>
+      </div>
+    </div>
+  `;
+}
+
+function loginMarkup(forgot: boolean): string {
   return `
     <div class="login-page">
       <div class="login-panel">
-        <span class="login-brand">Open Auth UI</span>
+        <span class="login-brand">Open Auth UI · DEMO ONLY</span>
         <h2>Login</h2>
-        <p class="auth-note">Frontend demo only. Demo accept: any user except fail@example.com, password 8+ chars.</p>
-        <div id="auth-alert" class="alert" hidden></div>
-        <form id="login-form">
+        <p class="auth-note">Frontend UI only. Demo account: <code>${DEMO_USER}</code> / <code>${DEMO_PASSWORD}</code>. Rejected: <code>fail@example.com</code>.</p>
+        <div id="auth-alert" class="alert" hidden role="status"></div>
+        ${forgot ? `<div class="alert alert-info" role="status">Password reset is not implemented. This kit has no backend email flow.</div>` : ""}
+        <form id="login-form" novalidate>
           <div class="mb-3">
             <label for="username" class="form-label">Username or email</label>
-            <input type="text" id="username" name="username" class="form-control" autocomplete="username" maxlength="254" required />
+            <input type="text" id="username" name="username" class="form-control" autocomplete="username" maxlength="254" />
           </div>
           <div class="mb-3">
             <label for="loginPassword" class="form-label">Password</label>
             <div class="password-field-wrap">
-              <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password" maxlength="128" required />
+              <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password" maxlength="128" />
               <button type="button" class="show-password-button" id="showPasswordButton" aria-label="Show password">Show</button>
             </div>
           </div>
-          <div class="forgot-password-row"><a href="#forgot">Forgot password?</a></div>
+          <div class="forgot-password-row"><a href="#/forgot">Forgot password?</a></div>
           <button type="submit" class="btn btn-login" id="submit-btn">Login</button>
         </form>
         <div class="login-divider" aria-hidden="true"><span>OR</span></div>
@@ -58,28 +107,28 @@ function registerMarkup(): string {
   return `
     <div class="register-page">
       <div class="register-panel">
-        <span class="register-brand">Open Auth UI</span>
+        <span class="register-brand">Open Auth UI · DEMO ONLY</span>
         <h2>Register</h2>
-        <p class="auth-note">Frontend demo only. taken@example.com simulates a backend conflict.</p>
-        <div id="auth-alert" class="alert" hidden></div>
-        <form class="register-form" id="registerForm">
+        <p class="auth-note">Frontend UI only. <code>taken@example.com</code> simulates a conflict. Nothing is saved to a real user database.</p>
+        <div id="auth-alert" class="alert" hidden role="status"></div>
+        <form class="register-form" id="registerForm" novalidate>
           <div class="mb-3">
             <label for="username" class="form-label">Username</label>
-            <input type="text" id="username" name="username" class="form-control" minlength="3" maxlength="30" autocomplete="username" required />
+            <input type="text" id="username" name="username" class="form-control" maxlength="30" autocomplete="username" />
           </div>
           <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" id="email" name="email" class="form-control" maxlength="254" autocomplete="email" required />
-            <div class="form-text register-help">Used for password recovery in a real app.</div>
+            <input type="email" id="email" name="email" class="form-control" maxlength="254" autocomplete="email" />
+            <div class="form-text register-help">Would be used for recovery in a real app.</div>
           </div>
           <div class="mb-3">
             <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" name="password" class="form-control" minlength="8" maxlength="128" autocomplete="new-password" required />
+            <input type="password" id="password" name="password" class="form-control" maxlength="128" autocomplete="new-password" />
             <div class="form-text register-help">Use at least 8 characters.</div>
           </div>
           <div class="mb-3">
             <label for="confirm_password" class="form-label">Confirm Password</label>
-            <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="8" maxlength="128" autocomplete="new-password" required />
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" maxlength="128" autocomplete="new-password" />
             <div id="passwordMismatch" class="register-mismatch" style="display:none;">Passwords do not match.</div>
           </div>
           <div class="form-check register-check mb-3">
@@ -94,43 +143,41 @@ function registerMarkup(): string {
   `;
 }
 
-function setAlert(message: string, kind: "info" | "error"): void {
+function setAlert(message: string, kind: "info" | "error" | "success"): void {
   const el = document.getElementById("auth-alert");
   if (!el) {
     return;
   }
   el.hidden = !message;
   el.textContent = message;
-  el.className = kind === "error" ? "alert alert-error" : "alert alert-info";
+  el.className = kind === "error" ? "alert alert-error" : kind === "success" ? "alert alert-success" : "alert alert-info";
 }
 
-function bind(isRegister: boolean): void {
-  if (!isRegister) {
-    const password = document.getElementById("loginPassword") as HTMLInputElement;
-    const toggle = document.getElementById("showPasswordButton") as HTMLButtonElement;
-    toggle.addEventListener("click", () => {
-      const hidden = password.type === "password";
-      password.type = hidden ? "text" : "password";
-      toggle.textContent = hidden ? "Hide" : "Show";
-      toggle.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
-    });
-    document.getElementById("login-form")!.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const identifier = (document.getElementById("username") as HTMLInputElement).value;
-      const value = password.value;
-      const invalid = validateLogin({ identifier, password: value });
-      if (invalid) {
-        setAlert(invalid, "error");
-        return;
-      }
-      await run(async () => adapter.login({ identifier, password: value }), "Signed in (demo). Wire this to your backend.");
-    });
-    document.getElementById("google-btn")!.addEventListener("click", () => {
-      setAlert("Google button is UI only. Connect your own OAuth in the host app.", "info");
-    });
-    return;
-  }
+function bindLogin(): void {
+  const password = document.getElementById("loginPassword") as HTMLInputElement;
+  const toggle = document.getElementById("showPasswordButton") as HTMLButtonElement;
+  toggle.addEventListener("click", () => {
+    const hidden = password.type === "password";
+    password.type = hidden ? "text" : "password";
+    toggle.textContent = hidden ? "Hide" : "Show";
+    toggle.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
+  });
+  document.getElementById("login-form")!.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const identifier = (document.getElementById("username") as HTMLInputElement).value;
+    const invalid = validateLogin({ identifier, password: password.value });
+    if (invalid) {
+      setAlert(invalid, "error");
+      return;
+    }
+    await run(async () => adapter.login({ identifier, password: password.value }));
+  });
+  document.getElementById("google-btn")!.addEventListener("click", () => {
+    setAlert("Google button is UI only. Connect your own OAuth in the host app.", "info");
+  });
+}
 
+function bindRegister(): void {
   const passwordInput = document.getElementById("password") as HTMLInputElement;
   const confirmPasswordInput = document.getElementById("confirm_password") as HTMLInputElement;
   const mismatch = document.getElementById("passwordMismatch") as HTMLElement;
@@ -161,23 +208,27 @@ function bind(isRegister: boolean): void {
       return;
     }
     mismatch.style.display = "none";
-    await run(async () => adapter.register(payload), "Registered (demo). Wire this to your backend.");
+    await run(async () => adapter.register(payload));
   });
 }
 
-async function run(action: () => Promise<void>, success: string): Promise<void> {
+async function run(action: () => Promise<void>): Promise<void> {
   const button = document.getElementById("submit-btn") as HTMLButtonElement;
+  const original = button.textContent || "Submit";
   button.disabled = true;
   button.textContent = "Working…";
   try {
     await action();
-    setAlert(success, "info");
+    render();
   } catch (error) {
     setAlert(error instanceof Error ? error.message : "Request failed.", "error");
-  } finally {
     button.disabled = false;
-    button.textContent = window.location.hash.includes("register") ? "Register" : "Login";
+    button.textContent = original;
   }
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 window.addEventListener("hashchange", render);

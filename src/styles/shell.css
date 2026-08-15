@@ -7,12 +7,34 @@ html, body {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
-.mb-3 { margin-bottom: 1rem; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#app {
+  width: 100%;
+}
+
+.mb-3 { margin-bottom: 1.15rem; }
 .form-label { display: block; }
 .form-check { display: flex; gap: 8px; align-items: center; }
-.auth-note { color: rgba(235,243,238,0.72); font-size: 0.88rem; }
+.auth-note { color: rgba(235,243,238,0.72); font-size: 0.88rem; line-height: 1.5; }
+.auth-note code { color: #efd77e; }
 .alert-error {
   border-color: rgba(220, 90, 90, 0.55) !important;
   color: #ffd0d0 !important;
 }
+.alert-success {
+  border-color: rgba(88, 196, 180, 0.55) !important;
+  color: #d8ffe9 !important;
+  background: rgba(20, 70, 55, 0.92) !important;
+}
 .alert[hidden] { display: none !important; }
+.btn:disabled { opacity: 0.65; cursor: wait; }
+.auth-success-panel h2 { margin-bottom: 0.75rem; }
+@media (max-width: 520px) {
+  .login-page, .register-page { padding: 12px; }
+}
