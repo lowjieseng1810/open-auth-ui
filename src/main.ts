@@ -63,9 +63,9 @@ function successMarkup(user: string, registered: boolean): string {
       <div class="login-panel auth-success-panel">
         <span class="login-brand">DEMO ONLY</span>
         <h2>${registered ? "Account created" : "Signed in"}</h2>
-        <p class="auth-note">Frontend demo session for <strong>${escapeHtml(user)}</strong>. Nothing was sent to a server. No password was stored.</p>
-        <div class="alert alert-success" role="status">Demo success. Connect an AuthAdapter to use a real backend.</div>
-        <button type="button" class="btn btn-login" id="sign-out">Back to login</button>
+        <p class="auth-note">Frontend demo session for <strong>${escapeHtml(user)}</strong>. Nothing was sent to a server. Passwords are stored only as salted SHA-256 hashes in this browser. This is not production authentication.</p>
+        <div class="alert alert-success" role="status">${registered ? "Demo account created. You can sign in with the same username and password." : "Demo success. Connect an AuthAdapter to use a real backend."}</div>
+        <button type="button" class="btn btn-login" id="sign-out">${registered ? "Back to login" : "Sign out"}</button>
       </div>
     </div>
   `;
@@ -77,7 +77,7 @@ function loginMarkup(forgot: boolean): string {
       <div class="login-panel">
         <span class="login-brand">Open Auth UI · DEMO ONLY</span>
         <h2>Login</h2>
-        <p class="auth-note">Frontend UI only. Demo account: <code>${DEMO_USER}</code> / <code>${DEMO_PASSWORD}</code>. Rejected: <code>fail@example.com</code>.</p>
+        <p class="auth-note">Frontend UI only. Built-in demo: <code>${DEMO_USER}</code> / <code>${DEMO_PASSWORD}</code>. Newly registered accounts also work on this device. Rejected: <code>fail@example.com</code>.</p>
         <div id="auth-alert" class="alert" hidden role="status"></div>
         ${forgot ? `<div class="alert alert-info" role="status">Password reset is not implemented. This kit has no backend email flow.</div>` : ""}
         <form id="login-form" novalidate>
@@ -109,7 +109,7 @@ function registerMarkup(): string {
       <div class="register-panel">
         <span class="register-brand">Open Auth UI · DEMO ONLY</span>
         <h2>Register</h2>
-        <p class="auth-note">Frontend UI only. <code>taken@example.com</code> simulates a conflict. Nothing is saved to a real user database.</p>
+        <p class="auth-note">Frontend UI only. After you register, return to Login and use the same username and password. <code>taken@example.com</code> simulates a conflict.</p>
         <div id="auth-alert" class="alert" hidden role="status"></div>
         <form class="register-form" id="registerForm" novalidate>
           <div class="mb-3">

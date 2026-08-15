@@ -44,9 +44,12 @@ npm run dev
 
 Demo notes (**DEMO ONLY**):
 
-- Success: `demo` / `demopass123`
-- Login failure: `fail@example.com` with any 8+ character password
+- Built-in: `demo` / `demopass123`
+- After Register, Login with the same username/password on this device
+- Login failure: `fail@example.com`
 - Register conflict: `taken@example.com`
+
+Accounts are stored in this browser as salted SHA-256 hashes. This is not production authentication.
 
 ## Integration
 
@@ -69,7 +72,7 @@ Labels are associated with inputs. Show-password controls use `aria-label`. Subm
 ## Security considerations
 
 - This is a UI kit, not an auth server.
-- The demo adapter accepts `demo` / `demopass123` in the browser only. It stores a session flag in `sessionStorage`, never a password.
+- The demo adapter stores accounts in `localStorage` as salted SHA-256 hashes, plus a session flag in `sessionStorage`. Passwords are not stored in plain text. This is still not production security.
 - CSRF, hashing, real sessions, OAuth, and rate limits must be implemented by you.
 
 ## Project structure
